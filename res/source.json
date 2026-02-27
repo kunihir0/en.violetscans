@@ -1,0 +1,12 @@
+{
+	"info": {
+		"id": "en.envioletscans",
+		"name": "Violet Scans",
+		"version": 1,
+		"url": "https://violetscans.org/",
+		"contentRating": 0,
+		"languages": [
+			"en"
+		]
+	}
+}
