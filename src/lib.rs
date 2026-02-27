@@ -86,6 +86,7 @@ impl Source for EnVioletScans {
             manga.cover = html.select_first(".thumb img").and_then(|e: Element| e.attr("src")).or(manga.cover);
             manga.description = html.select_first(".entry-content p").and_then(|e: Element| e.text());
             manga.url = Some(url.clone());
+            manga.viewer = aidoku::Viewer::Webtoon;
             
             for item in html.select(".imptdt").into_iter().flatten() {
                 let text = item.text().unwrap_or_default();
@@ -188,6 +189,7 @@ impl Source for EnVioletScans {
 impl ListingProvider for EnVioletScans {
     fn get_manga_list(&self, listing: Listing, page: i32) -> Result<MangaPageResult> {
         let order = match listing.name.as_str() {
+            "Latest Update" => "update",
             "Latest Updates" => "update",
             "Editor's Choice" => "popular",
             "Trending Daily" => "popular",
@@ -287,13 +289,25 @@ impl Home for EnVioletScans {
                         name: h2.clone(),
                         ..Default::default()
                     };
+                    
+                    let value = if h2.contains("Latest Update") {
+                        HomeComponentValue::MangaList {
+                            ranking: false,
+                            page_size: Some(20),
+                            entries: entries.into_iter().map(Into::into).collect(),
+                            listing: Some(listing),
+                        }
+                    } else {
+                        HomeComponentValue::Scroller {
+                            entries: entries.into_iter().map(Into::into).collect(),
+                            listing: Some(listing),
+                        }
+                    };
+                    
                     components.push(HomeComponent {
                         title: Some(h2.clone()),
                         subtitle: None,
-                        value: HomeComponentValue::Scroller {
-                            entries: entries.into_iter().map(Into::into).collect(),
-                            listing: Some(listing),
-                        },
+                        value,
                     });
                 }
             }
