@@ -209,7 +209,7 @@ impl Home for EnVioletScans {
         let html = Request::get(&url)?.html()?;
         
         // 1. Featured (Slider)
-        let mut featured_entries = Vec::new();
+        let mut featured_links = Vec::new();
         for item in html.select(".slidernew .swiper-slide").into_iter().flatten() {
             if let Some(a) = item.select_first("a") {
                 let url = a.attr("href").unwrap_or_default();
@@ -218,24 +218,32 @@ impl Home for EnVioletScans {
                     let title = img.attr("alt").unwrap_or_default();
                     if !url.is_empty() {
                         let key = url.replace(BASE_URL, "").replace("/comics/", "").replace("/manga/", "").replace("/", "");
-                        featured_entries.push(Manga {
-                            key,
-                            cover: Some(cover),
-                            title,
-                            url: Some(url),
+                        let manga = Manga {
+                            key: key.clone(),
+                            cover: Some(cover.clone()),
+                            title: title.clone(),
+                            url: Some(url.clone()),
                             ..Default::default()
+                        };
+                        featured_links.push(aidoku::Link {
+                            title,
+                            subtitle: None,
+                            image_url: Some(cover),
+                            value: Some(aidoku::LinkValue::Manga(manga)),
                         });
                     }
                 }
             }
         }
-        if !featured_entries.is_empty() {
+        if !featured_links.is_empty() {
             components.push(HomeComponent {
                 title: Some("Featured".to_string()),
                 subtitle: None,
-                value: HomeComponentValue::BigScroller {
-                    entries: featured_entries,
+                value: HomeComponentValue::ImageScroller {
+                    links: featured_links,
                     auto_scroll_interval: Some(6.0),
+                    width: None,
+                    height: None,
                 },
             });
         }
